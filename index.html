@@ -257,7 +257,15 @@ header.compact{background-color:rgba(6,6,9,.88)}
 .filters::after{content:"";position:absolute;bottom:1px;left:0;width:var(--width);transform:translateX(var(--left));height:2px;background:white;transition:transform .3s var(--ease),width .3s var(--ease)}
 .tile .pill{font-size:13px;padding:10px 15px}
 .tile .pill::after{content:"↗";margin-left:14px}
-body.tracking .tile{cursor:zoom-in}
+body.tracking footer a{cursor:none}
+.finder small{position:absolute;top:31px;white-space:nowrap;opacity:0;background:#08090bc9;color:white;padding:3px 8px;border-radius:14px;font:10px/1.4 "JetBrains Mono",monospace;letter-spacing:.08em;transition:opacity .16s}
+.finder.active.numbered small{opacity:1}
+.finder span{background:rgba(10,12,16,.62);color:white}
+.focusMode{margin-right:10px}
+.focusMode svg{width:18px;height:18px}
+dialog.clean .screen{cursor:zoom-out}
+@media(max-width:600px){.focusMode{display:none}}
+
 .hud{background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
 .hud em{border-left:1px solid #ffffff66;padding-left:13px}
 .details p{display:none}
@@ -305,7 +313,7 @@ dialog.clean:focus-within .viewerTop:has(:focus-visible){opacity:1;pointer-event
 </main>
 <footer>© 2026 Joseph Liu Photography<a href="#top">Back to Top <svg><use href="#arrow"/></svg></a></footer>
 <dialog aria-labelledby="shotTitle" data-lenis-prevent>
-<div class="viewerTop mono"><span id="position"><span></span><b></b></span><button class="zoom mono" aria-keyshortcuts="Z" title="Toggle inspection zoom (Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>1.65×</span></button><button class="round close" aria-label="Close photograph" autofocus><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+<div class="viewerTop mono"><span id="position"><span></span><b></b></span><button class="zoom mono" aria-keyshortcuts="Z" title="Toggle inspection zoom (Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>1.65×</span></button><button class="round focusMode" title="Focus mode (F) · Click photo to return" aria-label="Focus mode" aria-pressed="false" aria-keyshortcuts="F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button class="round close" aria-label="Close photograph" autofocus><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
 <div class="stage"><button class="round prev" aria-label="Previous photograph"><svg><use href="#arrow"/></svg></button>
 <!-- REPLACE WITH YOUR PHOTO: the viewer shares the full image URL from #photos -->
 <div class="screen"></div><button class="round next" aria-label="Next photograph"><svg><use href="#arrow"/></svg></button></div>
@@ -417,12 +425,7 @@ function tile(id,collection,wide=false){
  const img=picture(p)
  img.loading='lazy'
  b.append(img)
- if(!motion.matches)b.onpointermove=e=>{
-  if(e.pointerType==='touch'||motion.matches)return
-  const rect=b.getBoundingClientRect()
-  b.style.setProperty('--mx',(e.clientX-rect.left)+'px')
-  b.style.setProperty('--my',(e.clientY-rect.top)+'px')
- }
+ b.dataset.frame=num(collection.indexOf(id)+1)+' / '+num(collection.length)
  if(collection!==featured){
  const label=document.createElement('span')
  label.className='pill'
@@ -475,6 +478,7 @@ function render(mode){
  lenis?.resize();window.ScrollTrigger?.refresh?.()
  if(!progressTrigger)updateProgress()
  scheduleSpy()
+ requestFinder()
 }
 let driftContext, progressTrigger
 const progress=$('#progress')
@@ -630,31 +634,64 @@ window.addEventListener('resize',()=>spy(true))
 document.fonts?.ready.then(()=>spy(true))
 if(window.ResizeObserver)new ResizeObserver(scheduleSpy).observe(document.querySelector('main'))
 const finder=$('.finder')
+let pointer, activeTarget, pendingFrame
+const finderText=finder.querySelector('span')
+const frameCount=document.createElement('small')
+finder.append(frameCount)
 function hideFinder(){
- finder.classList.remove('active')
+ activeTarget=null
+ finder.classList.remove('active','numbered')
  document.body.classList.remove('tracking')
 }
-let moveX,moveY
-{
-if(window.gsap?.quickTo){
- moveX=gsap.quickTo(finder,'x',{duration:.18,ease:'power3.out'})
- moveY=gsap.quickTo(finder,'y',{duration:.18,ease:'power3.out'})
-}
-}
-document.addEventListener('pointermove',e=>{
- if(!fine.matches||motion.matches||modal.open||!e.target.closest('.cover'))return hideFinder()
- const x=e.clientX,y=e.clientY
+const moveX=window.gsap?.quickTo(finder,'x',{duration:.14,ease:'power3.out'})
+const moveY=window.gsap?.quickTo(finder,'y',{duration:.14,ease:'power3.out'})
+function syncFinder(){
+ pendingFrame=0
+ if(!pointer||!fine.matches||motion.matches||modal.open)return hideFinder()
+ const {x,y}=pointer
+ const target=document.elementFromPoint(x,y)?.closest('.cover,.tile,footer a')
+ if(!target)return hideFinder()
+ if(target!==activeTarget){
+  const numbered=target.classList.contains('tile')
+  finderText.textContent=target.matches('footer a')?'TOP':'VIEW'
+  finder.classList.toggle('numbered',numbered)
+  frameCount.textContent=numbered?target.dataset.frame:''
+  if(!activeTarget && moveX)gsap.set(finder,{x,y})
+  activeTarget=target
+  document.body.classList.add('tracking')
+  finder.classList.add('active')
+  finder.animate({scale:[1.14,.96,1]},{duration:280,easing:'ease-out'})
+ }
+ if(target.classList.contains('tile')){
+  const rect=target.getBoundingClientRect()
+  target.style.setProperty('--mx',(x-rect.left)+'px')
+  target.style.setProperty('--my',(y-rect.top)+'px')
+ }
  if(moveX){
-  if(!finder.classList.contains('active'))gsap.set(finder,{x,y})
-  moveX(x);moveY(y)
+  moveX(x)
+  moveY(y)
  }else finder.style.transform='translate('+x+'px,'+y+'px)'
- document.body.classList.add('tracking')
- finder.classList.add('active')
+}
+function requestFinder(){
+ if(pointer&&!pendingFrame)pendingFrame=requestAnimationFrame(syncFinder)
+}
+function forgetPointer(){
+ pointer=null
+ hideFinder()
+}
+document.addEventListener('pointermove',event=>{
+ if(event.pointerType==='touch')return forgetPointer()
+ pointer={x:event.clientX,y:event.clientY}
+ requestFinder()
 })
-document.addEventListener('pointerout',e=>{
- if(!e.relatedTarget?.closest?.('.cover,.tile'))hideFinder()
+document.addEventListener('pointerout',event=>{
+ if(!event.relatedTarget)forgetPointer()
 })
-window.addEventListener('blur',hideFinder)
+window.addEventListener('scroll',requestFinder,{passive:true})
+window.addEventListener('resize',requestFinder)
+window.addEventListener('blur',forgetPointer)
+fine.addEventListener('change',requestFinder)
+document.addEventListener('transitionend',requestFinder)
 
 let sequence,current,closing=false,revision=0
 const screen=$('.screen'), cache=new Map()
@@ -702,12 +739,20 @@ function zoom(on,event){
  if(inspecting)pan(event)
 }
 zoomButton.onclick=()=>zoom(!inspecting)
+const focusButton=$('.focusMode')
+function setFocusMode(on){
+ zoom(false)
+ modal.classList.toggle('clean',on)
+ focusButton.setAttribute('aria-pressed',String(on))
+}
+focusButton.onclick=()=>setFocusMode(!modal.classList.contains('clean'))
 screen.onclick=e=>{
- if((!fine.matches || innerWidth<=600) && !inspecting)modal.classList.toggle('clean')
+ if(modal.classList.contains('clean'))return setFocusMode(false)
+ if((!fine.matches || innerWidth<=600) && !inspecting)setFocusMode(true)
  else zoom(!inspecting,e)
 }
 modal.addEventListener('keydown',event=>{
- if(event.key==='Tab')modal.classList.remove('clean')
+ if(event.key==='Tab' && modal.classList.contains('clean'))setFocusMode(false)
 })
 screen.onpointermove=e=>{if(inspecting)pan(e)}
 window.addEventListener('resize',()=>{if(modal.open){pan();markThumb()}})
@@ -791,7 +836,7 @@ function closePhoto(){
   activeFlight.cancel()
   activeFlight.oncancel()
  }
- modal.classList.remove('clean')
+ setFocusMode(false)
  const image=screen.lastElementChild
  if(origin?.isConnected && origin.classList.contains('tile')){
   origin=origin.closest('section').querySelector('[data-id="'+sequence[current]+'"]')
@@ -800,7 +845,7 @@ function closePhoto(){
  modal.classList.remove('lit')
  const done=()=>{
   modal.close();modal.querySelectorAll(':scope > img').forEach(img=>img.remove());screen.replaceChildren();strip.replaceChildren();cache.clear();zoom(false)
-  lenis?.start();closing=false
+  lenis?.start();closing=false;requestFinder()
  }
  const fade=flight?modal.animate({opacity:[1,1,0]},{duration:320,easing:'ease-in'}):animate(modal,{opacity:[1,0]},240)
  if(fade)fade.onfinish=done;else done()
@@ -811,6 +856,15 @@ $('.close').onclick=closePhoto
 $('.stage .prev').onclick=()=>show(-1)
 $('.stage .next').onclick=()=>show(1)
 modal.onkeydown=e=>{
+ if(closing||e.metaKey||e.ctrlKey||e.altKey)return
+ if(e.key.toLowerCase()==='f'){
+  e.preventDefault()
+  if(!e.repeat)focusButton.click()
+ }
+ if(e.key==='Home'||e.key==='End'){
+  e.preventDefault()
+  show(e.key==='Home'?-current:sequence.length-1-current)
+ }
  if(e.key.toLowerCase()==='z'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
   e.preventDefault();if(!e.repeat)zoom(!inspecting)
  }

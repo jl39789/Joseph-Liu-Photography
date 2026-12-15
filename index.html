@@ -284,10 +284,15 @@ dialog.clean:focus-within .viewerTop:has(:focus-visible){opacity:1;pointer-event
 
 #selected h2{font-size:clamp(28px,4.4vw,80px)}
 .orbit{
- --cardWidth:min(24vw,36svh);
+ --cardWidth:min(24vw,34svh);
  position:relative;height:calc(var(--cardWidth)*1.92);
  isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;
  background:radial-gradient(ellipse closest-side,#23273177,transparent);
+}
+@media(min-width:761px){
+ .orbit{margin-top:calc(var(--cardWidth)*-.18);margin-bottom:10px}
+ #selected .head{position:relative;z-index:2}
+ #selected h2{font-size:clamp(32px,min(4.4vw,7svh),80px)}
 }
 .orbit .tile{
  position:absolute;left:50%;top:50%;width:var(--cardWidth);
@@ -423,7 +428,7 @@ $('.controls').onpointerenter=e=>{hovered=fine.matches&&e.pointerType!=='touch'}
 $('.controls').onpointerleave=()=>{hovered=false}
 document.addEventListener('visibilitychange',()=>{lastTime=0})
 window.addEventListener('keydown',e=>{
- if(selected.contains(document.activeElement)||modal.open||!heroVisible||e.altKey||e.metaKey||e.ctrlKey)return
+ if(modal.open||!heroVisible||e.altKey||e.metaKey||e.ctrlKey)return
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
   e.preventDefault();hero(e.key==='ArrowRight'?1:-1)
  }
@@ -609,7 +614,7 @@ orbit.addEventListener('click',event=>{
 window.addEventListener('keydown',event=>{
  if(modal.open||event.altKey||event.ctrlKey||event.metaKey)return
  if(!['ArrowRight','ArrowLeft'].includes(event.key))return
- if(!selected.contains(document.activeElement)&&(!visibleRing||heroVisible||activeLink!==navLinks[0]))return
+ if(!visibleRing||heroVisible||activeLink!==navLinks[0])return
  event.preventDefault()
  turnRing(destination+(event.key==='ArrowRight'?1:-1))
  if(orbit.contains(document.activeElement))cards[wrapRing(destination)].focus({preventScroll:true})
@@ -1046,7 +1051,7 @@ new IntersectionObserver(entries=>{
  nextTurn=performance.now()+5200
  if(visibleRing&&!orbit.dataset.entered){
   orbit.dataset.entered='true'
-  if(!motion.matches){
+  if(!motion.matches && destination===0){
    rotation=-.92
    paintRing()
    animate(orbit,{opacity:[0,1],transform:['translateY(26px) scale(.94)','none']},850)

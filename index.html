@@ -401,7 +401,7 @@ function hero(step){
  telemetry(p)
 }
 hero(0)
-for(const [index,element] of $$('.intro > *, .bottom').entries()){
+for(const [index,element] of $$('.intro > *').entries()){
  if(!motion.matches)element.animate({opacity:[0,1],translate:['0 14px','0 0']},
   {duration:680,delay:70*index,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'})
 }
@@ -535,7 +535,7 @@ function setup(){
  gsap.registerPlugin(ScrollTrigger)
  context=gsap.context(()=>{
  const tl=gsap.timeline({scrollTrigger:{trigger:'.hero',pin:true,start:'top top',end:'+=60%',scrub:true}})
- tl.to('.intro',{scale:1.09,opacity:0,ease:'none'},0).to('.bottom',{autoAlpha:0,duration:.25},0)
+ tl.to('.intro',{scale:1.09,opacity:0,ease:'none'},0).fromTo('.bottom',{autoAlpha:1},{autoAlpha:0,duration:.25},0)
    .to('.cover',{scale:1.06,ease:'none'},0)
    .fromTo('.heroShade',{opacity:0},{opacity:.55,ease:'none'},0)
  $$('figure').forEach(f=>gsap.fromTo(f,{scale:.92,yPercent:6},{scale:1,yPercent:0,ease:'none',scrollTrigger:{trigger:f,start:'top 96%',end:'center center',scrub:true}}))

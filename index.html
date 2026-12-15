@@ -280,7 +280,22 @@ dialog.clean:focus-within .viewerTop:has(:focus-visible){opacity:1;pointer-event
 @media(max-width:450px){#gallery .head{flex-wrap:wrap;gap:6px}.filters button{padding:10px 8px;font-size:13px}}
 @media(max-height:500px) and (orientation:landscape){#gallery .head{top:52px;padding:6px 0}}
 @media(prefers-reduced-motion:reduce){.filters::after{transition:none}}
-#selected{padding:clamp(34px,5svh,76px) 0;overflow:clip}
+#selected{padding:0;overflow:visible}
+.ringStage{overflow:clip;padding:clamp(34px,5svh,76px) 0}
+@media(prefers-reduced-motion:no-preference) and (min-height:640px){
+ #selected::after{content:"";display:block;height:135svh}
+ .ringStage{position:sticky;top:62px}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:800px) and (min-height:640px){
+ .ringStage{top:82px;padding:22px 0}
+ #selected::after{height:110svh}
+}
+@media(max-width:760px) and (min-height:640px){
+ .orbit{--cardWidth:min(52vw,28svh)}
+}
+@media(min-width:761px) and (max-height:780px){
+ .orbit{--cardWidth:min(24vw,31svh)}
+}
 
 #selected h2{font-size:clamp(28px,4.4vw,80px)}
 .orbit{
@@ -349,6 +364,7 @@ dialog.clean:focus-within .viewerTop:has(:focus-visible){opacity:1;pointer-event
 </div></div>
 </section>
 <section id="selected" aria-roledescription="carousel" aria-label="Selected Work">
+ <div class="ringStage">
  <div class="row head">
   <h2>Selected Work</h2>
   <div class="controls">
@@ -361,6 +377,7 @@ dialog.clean:focus-within .viewerTop:has(:focus-visible){opacity:1;pointer-event
  <div class="ringFoot">
   <div class="ringTitle"><span class="mono"></span><strong></strong></div>
   <div class="markers" role="group" aria-label="Choose selected photo"></div>
+ </div>
  </div>
 </section>
 <section id="gallery"><div class="row head"><h2>Gallery</h2><div class="filters" role="group" aria-label="Filter photographs"><button id="all">All</button><button id="sports">Sports</button><button id="lifestyle">Lifestyle</button></div></div><div class="grid"></div></section>
@@ -542,22 +559,54 @@ function measureRing(){
 }
 function turnRing(value){
  nextTurn=performance.now()+5200
- destination=Math.round(value)
+ settlingAt=0
+ scrollBase=destination=Math.round(value)
  if(motion.matches){rotation=destination;paintRing()}
 }
 function centerCard(i){
  turnRing(rotation+wrapRing(i-rotation+ringSize/2)-ringSize/2)
 }
+const ringStage=$('.ringStage')
+let lastProgress=0, scrollBase=0, settlingAt=0, ringCentered=false
+function resetIdle(){
+ nextTurn=performance.now()+5200
+}
+function followScroll(){
+ const bounds=selected.getBoundingClientRect()
+ const stageHeight=ringStage.offsetHeight
+ const travel=selected.clientHeight-stageHeight
+ const inset=parseFloat(getComputedStyle(ringStage).top)||0
+ const progress=travel>1?Math.min(1,Math.max(0,(inset-bounds.top)/travel)):0
+ const middle=ringStage.getBoundingClientRect().top+stageHeight/2
+ ringCentered=Math.abs(middle-innerHeight/2)<innerHeight*.32
+ resetIdle()
+ const change=progress-lastProgress
+ lastProgress=progress
+ if(!change||drag||modal.open||motion.matches||!visibleRing)return
+ scrollBase+=change*(ringSize-1)
+ destination=scrollBase
+ settlingAt=performance.now()+125
+}
+window.addEventListener('scroll',followScroll,{passive:true})
+window.addEventListener('resize',followScroll)
+$('#selected').addEventListener('pointermove',resetIdle)
+$('#selected').addEventListener('pointerdown',resetIdle)
+document.addEventListener('visibilitychange',resetIdle)
 function spinRing(time){
  const dt=Math.min(64,time-lastTick)
  lastTick=time
  if(!visibleRing||drag||modal.open)return
- if(!motion.matches&&!ringPaused&&!document.hidden){
-  if((fine.matches&&orbit.matches(':hover'))||selected.matches(':focus-within')&&document.activeElement.matches(':focus-visible'))nextTurn=time+5200
+ if(settlingAt&&time>=settlingAt){
+  destination=Math.round(destination)
+  settlingAt=0
+ }
+ if(!motion.matches&&!ringPaused&&ringCentered&&!document.hidden){
+  if(selected.matches(':focus-within')&&document.activeElement.matches(':focus-visible'))resetIdle()
   if(time>=nextTurn)turnRing(destination+1)
  }
  if(rotation===destination)return
- rotation+=(destination-rotation)*(1-Math.exp(-dt/168))
+ const duration=settlingAt?78:168
+ rotation+=(destination-rotation)*(1-Math.exp(-dt/duration))
  if(motion.matches||Math.abs(destination-rotation)<.001)rotation=destination
  paintRing()
 }
@@ -577,7 +626,7 @@ $('#selected .next').onclick=()=>turnRing(destination+1)
 orbit.addEventListener('pointerdown',event=>{
  if(event.button!==0||!event.isPrimary)return
  ignoreClick=false
- drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:rotation,moved:false}
+ drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:rotation,moved:false,lastX:event.clientX,lastTime:event.timeStamp,velocity:0}
 })
 orbit.addEventListener('pointermove',event=>{
  if(!drag||drag.id!==event.pointerId)return
@@ -589,6 +638,10 @@ orbit.addEventListener('pointermove',event=>{
   orbit.classList.add('dragging')
   hideFinder()
  }
+ const elapsed=Math.max(1,event.timeStamp-drag.lastTime)
+ drag.velocity=(drag.lastX-event.clientX)/elapsed
+ drag.lastX=event.clientX
+ drag.lastTime=event.timeStamp
  rotation=drag.start-dx/(cardWidth*.86)
  paintRing()
 })
@@ -597,7 +650,9 @@ function finishDrag(event){
  if(drag.moved){
   ignoreClick=true
   const delta=rotation-drag.start
-  turnRing(rotation+Math.sign(delta)*Math.min(.28,Math.abs(delta)))
+  const momentum=event.timeStamp-drag.lastTime<100?drag.velocity*115/cardWidth:0
+  const push=Math.abs(momentum)>.28?Math.max(-1,Math.min(1,momentum)):Math.sign(delta)*Math.min(.28,Math.abs(delta))
+  turnRing(rotation+push)
   orbit.classList.remove('dragging')
  }
  drag=null
@@ -617,7 +672,7 @@ window.addEventListener('keydown',event=>{
  if(!visibleRing||heroVisible||activeLink!==navLinks[0])return
  event.preventDefault()
  turnRing(destination+(event.key==='ArrowRight'?1:-1))
- if(orbit.contains(document.activeElement))cards[wrapRing(destination)].focus({preventScroll:true})
+ if(orbit.contains(document.activeElement))cards[wrapRing(Math.round(destination))].focus({preventScroll:true})
 })
 const bands=[[1,0],[2,7,6],[3,8],[4,5],[9,10,11]]
 let filter='',lenis,context
@@ -1003,7 +1058,8 @@ function closePhoto(){
  setFocusMode(false)
  const image=screen.lastElementChild
  if(sequence===featured){
-  rotation=destination=current
+  settlingAt=0
+  scrollBase=rotation=destination=current
   paintRing()
   nextTurn=performance.now()+5200
  }
@@ -1044,10 +1100,12 @@ modal.ontouchstart=e=>{start=!inspecting&&e.touches.length===1&&screen.contains(
 modal.ontouchend=e=>{if(start===null||inspecting)return;const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>60)show(dx<0?1:-1)}
 syncPlay()
 motion.addEventListener('change',syncPlay)
+followScroll()
 measureRing()
 new ResizeObserver(measureRing).observe(orbit)
 new IntersectionObserver(entries=>{
  visibleRing=entries[0].isIntersecting
+ followScroll()
  nextTurn=performance.now()+5200
  if(visibleRing&&!orbit.dataset.entered){
   orbit.dataset.entered='true'

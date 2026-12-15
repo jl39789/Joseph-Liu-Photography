@@ -56,10 +56,10 @@ section:not(.hero),footer{margin:0 var(--pad);padding:clamp(70px,9vw,180px) 0;bo
 h2{font-size:clamp(42px,5.4vw,108px);letter-spacing:-.055em}
 .head{margin-bottom:4vw}
 .head .mono,.caption .mono,.viewerTop{color:#aaaab0;text-transform:uppercase;letter-spacing:.1em}
-.feature{display:grid;grid-template-columns:1fr 1fr;gap:6vw 4vw;align-items:center}
-figure:nth-child(2),figure:nth-child(3){width:82%;justify-self:center}
-figure:nth-child(2){margin-top:16vw}
-figure:nth-child(3){margin-bottom:13vw}
+
+
+
+
 .tile{display:block;position:relative;width:100%;overflow:hidden;background:var(--card);border-radius:12px;cursor:zoom-in;aspect-ratio:4/5}
 .tile:after{content:"";position:absolute;inset:0;border:var(--line);border-radius:inherit;transition:border-color .5s}
 .tile:hover:after{border-color:#ffffff52;box-shadow:inset 0 0 20px #fff1}
@@ -107,7 +107,7 @@ nav{width:100%;max-width:480px;font-size:13px;gap:0}
 }
 @media(max-width:600px){
 .cue span{display:none}.cue svg{width:26px;height:26px}
-.feature{display:block}figure:nth-child(n){width:100%;margin:0 0 44px}figure:last-child{margin:0}
+
 .band,.pair,.reverse{grid-template-columns:1fr 1fr}
 .band .wide,.band .wide+.tile,.reverse .tile:first-child,.band:not(.pair) .tile:last-child{grid-column:1/-1}
 .band .wide+.tile,.reverse .tile:first-child,.band:not(.pair) .tile:last-child{aspect-ratio:5/4}
@@ -163,7 +163,7 @@ header.compact{height:62px;background-color:rgba(6,6,9,.81);backdrop-filter:blur
 nav{position:relative;isolation:isolate;gap:clamp(2px,1vw,22px)}
 nav a{padding:10px clamp(12px,1.3vw,26px);white-space:nowrap}
 nav a:hover,nav a[aria-current]{text-decoration:none;color:white}
-.dock,.indexLabel,.hud,.finder span,.zoom{
+.dock,.hud,.finder span,.zoom{
  background:linear-gradient(145deg,#ffffff11,#ffffff03),#0b0c1066;
  border:1px solid #ffffff21;box-shadow:inset 0 1px #ffffff13,0 5px 24px #0002;
  -webkit-backdrop-filter:blur(20px) saturate(135%);backdrop-filter:blur(20px) saturate(135%);border-radius:99px
@@ -180,10 +180,10 @@ nav a:hover,nav a[aria-current]{text-decoration:none;color:white}
 .pause svg{width:15px;height:15px;stroke-width:2.5}
 .pause[hidden]{display:none}
 .counter{margin-right:2px}
-#selected .head{margin-bottom:0}
-.indexRail{position:sticky;top:80px;display:flex;justify-content:flex-end;z-index:3;pointer-events:none;margin-top:-3.8vw;margin-bottom:5vw}
-.indexLabel{padding:10px 16px;font-size:12px;background-color:#0c0d11a6}
-.indexLabel b{font-weight:400;color:#bfc0c6}
+
+
+
+
 .tile::before{content:"";position:absolute;z-index:2;top:0;left:5%;right:5%;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#fff8 34%,#fff2 78%,transparent)}
 .finder{display:none}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
@@ -212,7 +212,7 @@ dialog[open]{grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(10px,2vh,
 @media(max-width:800px){
  header.compact{height:82px;gap:0;padding-top:2px}
  nav a{padding:9px 2vw}
- .indexRail{top:94px}
+
  .hud{font-size:10px}
  .controls{gap:7px}
 }
@@ -220,8 +220,8 @@ dialog[open]{grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(10px,2vh,
  .hud{margin-top:16px;padding:10px 13px;border-radius:16px}
  .hud>span{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
  .hud b{padding:0;border:0;grid-column:1/-1}
- .indexRail{margin:12px 0 22px;justify-content:flex-start}
- .indexLabel{font-size:11px}
+
+
  .zoom{margin-right:8px;padding:9px}
  #position{gap:8px}#position b{padding-left:8px}
  .counter{gap:7px}
@@ -280,6 +280,44 @@ dialog.clean:focus-within .viewerTop:has(:focus-visible){opacity:1;pointer-event
 @media(max-width:450px){#gallery .head{flex-wrap:wrap;gap:6px}.filters button{padding:10px 8px;font-size:13px}}
 @media(max-height:500px) and (orientation:landscape){#gallery .head{top:52px;padding:6px 0}}
 @media(prefers-reduced-motion:reduce){.filters::after{transition:none}}
+#selected{padding:clamp(34px,5svh,76px) 0;overflow:clip}
+
+#selected h2{font-size:clamp(28px,4.4vw,80px)}
+.orbit{
+ --cardWidth:min(24vw,36svh);
+ position:relative;height:calc(var(--cardWidth)*1.92);
+ isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;
+ background:radial-gradient(ellipse closest-side,#23273177,transparent);
+}
+.orbit .tile{
+ position:absolute;left:50%;top:50%;width:var(--cardWidth);
+ box-shadow:0 18px 44px #0007,0 0 0 1px #ffffff17;
+ will-change:transform;-webkit-tap-highlight-color:transparent
+}
+.orbit img{pointer-events:none}
+.orbit.dragging,.orbit.dragging .tile{cursor:grabbing}
+.orbit .tile:focus-visible{outline-offset:4px}
+.orbit .tile:before{z-index:1}
+.ringFoot,.ringTitle,.markers{display:flex;align-items:center}
+.ringFoot{justify-content:space-between;gap:8px;padding-bottom:8px}
+.ringTitle{gap:18px}
+.ringTitle span{color:#abaeb7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ringTitle strong{font-size:clamp(18px,1.7vw,32px);font-weight:500;letter-spacing:-.04em}
+.markers button{display:grid;place-items:center;width:30px;height:44px}
+.markers button:after{content:"";width:6px;height:6px;border-radius:6px;background:#ffffff50;transition:width .42s var(--ease),background .3s}
+.markers button:hover:after,.markers button[aria-pressed=true]:after{background:white}
+.markers button[aria-pressed=true]:after{width:24px}
+@media(max-width:760px){
+ #selected{margin:0}
+ #selected .head{padding:0 var(--pad)}
+ #selected .controls{gap:4px}
+ #selected .round{width:36px;height:36px}
+ #selected h2{font-size:clamp(23px,6.7vw,38px)}
+ .orbit{--cardWidth:min(52vw,34svh);height:calc(var(--cardWidth)*2.05)}
+ .ringFoot{flex-direction:column}
+ .markers button{width:34px}
+}
+@media(max-width:355px){#selected .round{width:31px;height:31px}#selected h2{font-size:21px}}
 </style>
 </head>
 <body id="top">
@@ -305,8 +343,21 @@ dialog.clean:focus-within .viewerTop:has(:focus-visible){opacity:1;pointer-event
 <button class="round next" aria-label="Next featured photo"><svg><use href="#arrow"/></svg></button>
 </div></div>
 </section>
-<section id="selected"><div class="row head"><h2>Selected Work</h2></div>
-<div class="indexRail"><div class="indexLabel mono"><span>01 / 04</span><b> — Tip-Off</b></div></div><div class="feature"></div></section>
+<section id="selected" aria-roledescription="carousel" aria-label="Selected Work">
+ <div class="row head">
+  <h2>Selected Work</h2>
+  <div class="controls">
+   <button class="round prev" aria-label="Previous selected photo"><svg><use href="#arrow"/></svg></button>
+   <button class="round playRing" aria-label="Pause carousel"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+   <button class="round next" aria-label="Next selected photo"><svg><use href="#arrow"/></svg></button>
+  </div>
+ </div>
+ <div class="orbit"></div>
+ <div class="ringFoot">
+  <div class="ringTitle"><span class="mono"></span><strong></strong></div>
+  <div class="markers" role="group" aria-label="Choose selected photo"></div>
+ </div>
+</section>
 <section id="gallery"><div class="row head"><h2>Gallery</h2><div class="filters" role="group" aria-label="Filter photographs"><button id="all">All</button><button id="sports">Sports</button><button id="lifestyle">Lifestyle</button></div></div><div class="grid"></div></section>
 <section id="about"><h2>About</h2><div><div class="bio"><p>I’m Joseph Liu, a biology student and photographer at the University of Illinois Urbana-Champaign.</p><p>On the court and the field, I look for the split second when a player hangs in the air or changes direction. Away from the game, I follow natural light across campus and into the landscapes around me.</p></div>
 </div></section>
@@ -348,7 +399,7 @@ function picture(p){
  image.alt=p.alt
  return image
 }
-const featured=[0,1,9,3],slides=[0,1,7,9]
+const featured=[0,1,9,3,8,10,2,4],slides=[0,1,7,9]
 let slide=0
 const fine=matchMedia('(hover:hover) and (pointer:fine)')
 const pause=$('.pause'),rule=$('.rule i'),heroArea=$('.hero')
@@ -372,7 +423,7 @@ $('.controls').onpointerenter=e=>{hovered=fine.matches&&e.pointerType!=='touch'}
 $('.controls').onpointerleave=()=>{hovered=false}
 document.addEventListener('visibilitychange',()=>{lastTime=0})
 window.addEventListener('keydown',e=>{
- if(modal.open||!heroVisible||e.altKey||e.metaKey||e.ctrlKey)return
+ if(selected.contains(document.activeElement)||modal.open||!heroVisible||e.altKey||e.metaKey||e.ctrlKey)return
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
   e.preventDefault();hero(e.key==='ArrowRight'?1:-1)
  }
@@ -435,12 +486,133 @@ function tile(id,collection,wide=false){
  b.onclick=()=>openPhoto(collection,id,b)
  return b
 }
-featured.forEach(id=>{
- const figure=document.createElement('figure'),caption=document.createElement('figcaption')
- const tag=document.createElement('span')
- caption.className='caption';caption.textContent=photos[id].title
- tag.className='mono';tag.textContent=photos[id].category
- caption.append(tag);figure.append(tile(id,featured),caption);$('.feature').append(figure)
+const orbit=$('.orbit'), playRing=$('.playRing')
+const ringSize=featured.length
+const wrapRing=value=>(value%ringSize+ringSize)%ringSize
+const cards=featured.map(id=>{
+ const card=tile(id,featured)
+ card.querySelector('img').draggable=false
+ orbit.append(card)
+ return card
+})
+const markers=featured.map((id,index)=>{
+ const button=document.createElement('button')
+ button.setAttribute('aria-label','Center '+photos[id].title)
+ button.onclick=()=>centerCard(index)
+ $('.markers').append(button)
+ return button
+})
+let rotation=0, destination=0, front=-1, radius=0, cardWidth=0
+let drag=null, ignoreClick=false, visibleRing=false, ringPaused=false
+let nextTurn=0, lastTick=0
+function paintRing(){
+ const nearest=wrapRing(Math.round(rotation))
+ cards.forEach((card,index)=>{
+  const angle=(index-rotation)*2*Math.PI/ringSize
+  const depth=Math.cos(angle),side=Math.sin(angle)
+  const x=radius*side, y=cardWidth*.31*depth
+  const size=.80+.20*depth
+  const tilt=side*67
+  card.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) perspective('+(cardWidth*4)+'px) rotateY('+tilt+'deg) scale('+size+')'
+  card.style.zIndex=Math.round(100+depth*90)
+  card.style.filter='brightness('+(.64+.36*depth)+')'
+ })
+ if(front!==nearest){
+  front=nearest
+  cards.forEach((card,i)=>{
+   card.tabIndex=i===front?0:-1
+   markers[i].setAttribute('aria-pressed',String(i===front))
+  })
+  $('.ringTitle span').textContent=num(front+1)+' / '+num(ringSize)
+  const title=$('.ringTitle strong')
+  title.textContent=photos[featured[front]].title
+  animate(title,{opacity:[.25,1],transform:['translateY(6px)','none']},300)
+ }
+ requestFinder()
+}
+function measureRing(){
+ cardWidth=cards[0].offsetWidth
+ radius=Math.min(orbit.clientWidth*(innerWidth<=760 ? .54 : .414),cardWidth*1.62)
+ paintRing()
+}
+function turnRing(value){
+ nextTurn=performance.now()+5200
+ destination=Math.round(value)
+ if(motion.matches){rotation=destination;paintRing()}
+}
+function centerCard(i){
+ turnRing(rotation+wrapRing(i-rotation+ringSize/2)-ringSize/2)
+}
+function spinRing(time){
+ const dt=Math.min(64,time-lastTick)
+ lastTick=time
+ if(!visibleRing||drag||modal.open)return
+ if(!motion.matches&&!ringPaused&&!document.hidden){
+  if((fine.matches&&orbit.matches(':hover'))||selected.matches(':focus-within')&&document.activeElement.matches(':focus-visible'))nextTurn=time+5200
+  if(time>=nextTurn)turnRing(destination+1)
+ }
+ if(rotation===destination)return
+ rotation+=(destination-rotation)*(1-Math.exp(-dt/168))
+ if(motion.matches||Math.abs(destination-rotation)<.001)rotation=destination
+ paintRing()
+}
+function syncPlay(){
+ playRing.hidden=motion.matches
+ playRing.style.display=motion.matches?'none':''
+ playRing.setAttribute('aria-label',ringPaused?'Play carousel':'Pause carousel')
+ playRing.querySelector('path').setAttribute('d',ringPaused?'M7 4 20 12 7 20Z':'M8 5v14M16 5v14')
+}
+playRing.onclick=()=>{
+ ringPaused=!ringPaused
+ nextTurn=performance.now()+5200
+ syncPlay()
+}
+$('#selected .prev').onclick=()=>turnRing(destination-1)
+$('#selected .next').onclick=()=>turnRing(destination+1)
+orbit.addEventListener('pointerdown',event=>{
+ if(event.button!==0||!event.isPrimary)return
+ ignoreClick=false
+ drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:rotation,moved:false}
+})
+orbit.addEventListener('pointermove',event=>{
+ if(!drag||drag.id!==event.pointerId)return
+ const dx=event.clientX-drag.x
+ if(!drag.moved){
+  if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(event.clientY-drag.y))return
+  drag.moved=true
+  orbit.setPointerCapture(event.pointerId)
+  orbit.classList.add('dragging')
+  hideFinder()
+ }
+ rotation=drag.start-dx/(cardWidth*.86)
+ paintRing()
+})
+function finishDrag(event){
+ if(!drag||drag.id!==event.pointerId)return
+ if(drag.moved){
+  ignoreClick=true
+  const delta=rotation-drag.start
+  turnRing(rotation+Math.sign(delta)*Math.min(.28,Math.abs(delta)))
+  orbit.classList.remove('dragging')
+ }
+ drag=null
+ requestFinder()
+}
+window.addEventListener('pointerup',finishDrag)
+window.addEventListener('pointercancel',finishDrag)
+orbit.addEventListener('lostpointercapture',finishDrag)
+orbit.addEventListener('click',event=>{
+ if(ignoreClick&&event.detail){event.stopPropagation();return}
+ const card=event.target.closest('.tile')
+ if(card)centerCard(cards.indexOf(card))
+},true)
+window.addEventListener('keydown',event=>{
+ if(modal.open||event.altKey||event.ctrlKey||event.metaKey)return
+ if(!['ArrowRight','ArrowLeft'].includes(event.key))return
+ if(!selected.contains(document.activeElement)&&(!visibleRing||heroVisible||activeLink!==navLinks[0]))return
+ event.preventDefault()
+ turnRing(destination+(event.key==='ArrowRight'?1:-1))
+ if(orbit.contains(document.activeElement))cards[wrapRing(destination)].focus({preventScroll:true})
 })
 const bands=[[1,0],[2,7,6],[3,8],[4,5],[9,10,11]]
 let filter='',lenis,context
@@ -542,7 +714,7 @@ function setup(){
  tl.to('.intro',{scale:1.09,opacity:0,ease:'none'},0).fromTo('.bottom',{autoAlpha:1},{autoAlpha:0,duration:.25},0)
    .to('.cover',{scale:1.06,ease:'none'},0)
    .fromTo('.heroShade',{opacity:0},{opacity:.55,ease:'none'},0)
- $$('figure').forEach(f=>gsap.fromTo(f,{scale:.92,yPercent:6},{scale:1,yPercent:0,ease:'none',scrollTrigger:{trigger:f,start:'top 96%',end:'center center',scrub:true}}))
+
  revealText()
  })
  galleryMotion()
@@ -553,7 +725,7 @@ function setup(){
  if(window.gsap && window.ScrollTrigger)lenis.on('scroll',()=>ScrollTrigger.update())
  }
 }
-function tick(ms){lenis?.raf(ms);advance(ms);requestAnimationFrame(tick)}
+function tick(ms){lenis?.raf(ms);advance(ms);spinRing(ms);requestAnimationFrame(tick)}
 function navigate(hash,instant=false){
  const mode=hash.slice(1)||'top'
  const gallery=['sports','lifestyle','all'].includes(mode)
@@ -581,9 +753,9 @@ $$('.filters button').forEach(b=>b.onclick=()=>route('#'+b.id))
 window.addEventListener('popstate',()=>navigate(location.hash))
 const modal=$('dialog')
 // Use the same vertical reference for the current navigation item and frame.
-const navLinks=$$('nav a'),dock=$('.dock'),figures=$$('.feature figure')
+const navLinks=$$('nav a'),dock=$('.dock')
 const selected=$('#selected'),gallery=$('#gallery'),about=$('#about'),header=$('header')
-let activeLink,frame=-1,queued=false,heroVisible=true
+let activeLink,queued=false,heroVisible=true
 function highlight(link,force){
  if(link===activeLink&&!force)return
  activeLink?.removeAttribute('aria-current')
@@ -610,19 +782,6 @@ function spy(force=false){
   index=filter==='lifestyle'||(lifestyle&&lifestyle.getBoundingClientRect().top<=center)?2:1
  }else if(!heroVisible)index=0
  highlight(navLinks[index],force)
- if(index===0){
-  let best=Infinity,nearest=0
-  figures.forEach((f,i)=>{
-   const r=f.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-center)
-   if(d<best){best=d;nearest=i}
-  })
-  if(nearest!==frame){
-   frame=nearest
-   $('.indexLabel span').textContent=num(frame+1)+' / '+num(featured.length)
-   $('.indexLabel b').textContent=' — '+photos[featured[frame]].title
-   animate($('.indexLabel'),{opacity:[.5,1],transform:['translateY(4px)','none']},320)
-  }
- }
 }
 function scheduleSpy(){
  if(queued)return
@@ -647,7 +806,7 @@ const moveX=window.gsap?.quickTo(finder,'x',{duration:.14,ease:'power3.out'})
 const moveY=window.gsap?.quickTo(finder,'y',{duration:.14,ease:'power3.out'})
 function syncFinder(){
  pendingFrame=0
- if(!pointer||!fine.matches||motion.matches||modal.open)return hideFinder()
+ if(drag?.moved||!pointer||!fine.matches||motion.matches||modal.open)return hideFinder()
  const {x,y}=pointer
  const target=document.elementFromPoint(x,y)?.closest('.cover,.tile,footer a')
  if(!target)return hideFinder()
@@ -838,6 +997,11 @@ function closePhoto(){
  }
  setFocusMode(false)
  const image=screen.lastElementChild
+ if(sequence===featured){
+  rotation=destination=current
+  paintRing()
+  nextTurn=performance.now()+5200
+ }
  if(origin?.isConnected && origin.classList.contains('tile')){
   origin=origin.closest('section').querySelector('[data-id="'+sequence[current]+'"]')
  }else if(sequence[current]!==slides[slide])origin=null
@@ -873,6 +1037,22 @@ modal.onkeydown=e=>{
 let start
 modal.ontouchstart=e=>{start=!inspecting&&e.touches.length===1&&screen.contains(e.target)?e.touches[0].clientX:null}
 modal.ontouchend=e=>{if(start===null||inspecting)return;const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>60)show(dx<0?1:-1)}
+syncPlay()
+motion.addEventListener('change',syncPlay)
+measureRing()
+new ResizeObserver(measureRing).observe(orbit)
+new IntersectionObserver(entries=>{
+ visibleRing=entries[0].isIntersecting
+ nextTurn=performance.now()+5200
+ if(visibleRing&&!orbit.dataset.entered){
+  orbit.dataset.entered='true'
+  if(!motion.matches){
+   rotation=-.92
+   paintRing()
+   animate(orbit,{opacity:[0,1],transform:['translateY(26px) scale(.94)','none']},850)
+  }
+ }
+},{threshold:.22}).observe(orbit)
 render('all')
 {
 setup();spy(true);requestAnimationFrame(tick)

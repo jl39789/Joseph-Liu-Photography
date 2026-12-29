@@ -46,7 +46,6 @@ nav{width:100%;max-width:400px;gap:4px;font-size:13px}
 <h1><a href="#selected">Joseph Liu</a></h1>
 <nav aria-label="Portfolio">
 <a href="#selected">Selected Work</a>
-<a href="#taiwan">Taiwan</a>
 <a href="#sports">Sports</a>
 <a href="#lifestyle">Lifestyle</a>
 <a href="#about">About</a>
@@ -103,7 +102,7 @@ function archive(){
  })
  return original
 }
-let index=0,images=[],current=''
+let index=0,images=[],current='',revision=0
 function show(n){
  index=(n+images.length)%images.length
  const img=images[index]
@@ -152,7 +151,9 @@ function row(ids){
  }
 }
 function render(){
+ const version=++revision
  const links=[...document.querySelectorAll('nav a')]
+ if(location.hash==='#taiwan') history.replaceState(null,'','#lifestyle')
  const active=links.find(a=>a.hash===location.hash)||links[0]
  current=active.hash
  links.forEach(a=>a.removeAttribute('aria-current'))
@@ -167,22 +168,21 @@ function render(){
   bio.className='bio'
   bio.textContent='I’m Joseph Liu, a biology student and photographer at the University of Illinois Urbana-Champaign.'
   main.append(bio)
- }else if(current==='#taiwan') taiwan.forEach(row)
- else if(current==='#selected'){
+ }else if(current==='#selected'){
   row(taiwan[0])
   row([1,0])
-  row([3215,2967,2807])
   row([9,10])
   row([3081,3106])
  }else{
   const category=current.slice(1)
-  main.textContent='Loading photographs…'
+  if(category==='lifestyle') taiwan.forEach(row)
+  else main.textContent='Loading photographs…'
   archive().then(list=>{
-   if(current!=='#'+category)return
-   main.replaceChildren()
+   if(version!==revision)return
+   if(category!=='lifestyle') main.replaceChildren()
    const ids=list.map((p,i)=>p.category.toLowerCase()===category?i:null).filter(i=>i!==null)
    while(ids.length)row(ids.splice(0,ids.length===3?3:2))
-  }).catch(()=>{if(current==='#'+category)main.textContent='Unable to load photographs. Please refresh.'})
+  }).catch(()=>{if(version===revision)main.append('Unable to load older photographs. Please refresh.')})
  }
 }
 window.onhashchange=render
